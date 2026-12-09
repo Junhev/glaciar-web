@@ -372,6 +372,7 @@
   .svc-fig svg, .svc-fig img { position: absolute; inset: 0; width: 100%; height: 100%; }
   .svc-fig img { object-fit: cover; }
   @media (min-width: 640px) { .svc-fig { order: 2; flex: 0 0 190px; width: 190px; height: 128px; margin-left: auto; } }
+  .cform [hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -775,11 +776,51 @@
               <option value="" disabled selected>Seleccionar servicio</option>
               <option>Instalación residencial</option>
               <option>Instalación comercial</option>
+              <option>Instalación en edificio</option>
               <option>Mantenimiento preventivo</option>
               <option>Diagnóstico y reparación</option>
               <option>Contrato de mantenimiento</option>
               <option>Otro</option>
             </select>
+          </div>
+          <div id="w-piso" hidden>
+            <label class="field-label" for="f-piso">Piso y departamento</label>
+            <input type="text" id="f-piso" placeholder="Ej: 5° B" />
+          </div>
+          <div id="w-edif" hidden>
+            <label class="field-label" for="f-asc">¿El edificio tiene ascensor?</label>
+            <select id="f-asc">
+              <option value="" selected>Seleccionar</option>
+              <option>Sí</option>
+              <option>No</option>
+              <option>No sé</option>
+            </select>
+            <label class="field-label" for="f-perm" style="margin-top:14px">Autorización de la administración del edificio</label>
+            <select id="f-perm">
+              <option value="" selected>Seleccionar</option>
+              <option>Ya la tengo</option>
+              <option>Hay que tramitarla</option>
+              <option>No sé si hace falta</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="f-ubic">Ambiente donde va el equipo (opcional)</label>
+            <select id="f-ubic">
+              <option value="" selected>Seleccionar ambiente</option>
+              <option>Habitación o dormitorio</option>
+              <option>Living</option>
+              <option>Comedor</option>
+              <option>Cocina</option>
+              <option>Baño</option>
+              <option>Quincho</option>
+              <option>Oficina</option>
+              <option>Local comercial</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div id="w-ubic-otro" hidden>
+            <label class="field-label" for="f-ubic-otro">¿Qué ambiente?</label>
+            <input type="text" id="f-ubic-otro" placeholder="Ej: galpón, terraza, consultorio" />
           </div>
           <div>
             <label class="field-label" for="f-detalle">Detalle</label>
@@ -798,9 +839,19 @@
           const email    = document.getElementById('f-email').value.trim();
           const servicio = document.getElementById('f-servicio').value;
           const detalle  = document.getElementById('f-detalle').value.trim();
+          const piso     = document.getElementById('f-piso').value.trim();
+          const ubic     = document.getElementById('f-ubic').value;
+          const ubicOtro = document.getElementById('f-ubic-otro').value.trim();
+          const ascensor = document.getElementById('f-asc').value;
+          const permiso  = document.getElementById('f-perm').value;
 
           if (!nombre || !telefono || !servicio) {
             document.getElementById('f-err').textContent = 'Completá al menos nombre, teléfono y tipo de servicio.';
+            return;
+          }
+
+          if (servicio === 'Instalación en edificio' && !piso) {
+            document.getElementById('f-err').textContent = 'Falta indicar el piso y departamento.';
             return;
           }
 
@@ -810,6 +861,12 @@
           msg += '📞 *Teléfono:* ' + telefono + '\n';
           if (email) msg += '✉️ *Email:* ' + email + '\n';
           msg += '🔧 *Servicio:* ' + servicio + '\n';
+          if (servicio === 'Instalación en edificio') {
+            msg += '📍 *Piso y departamento:* ' + piso + '\n';
+            if (ascensor) msg += '🛗 *Ascensor:* ' + ascensor + '\n';
+            if (permiso) msg += '📋 *Autorización de la administración:* ' + permiso + '\n';
+          }
+          if (ubic) msg += '🛋️ *Ambiente:* ' + (ubic === 'Otro' && ubicOtro ? ubicOtro : ubic) + '\n';
           if (detalle) msg += '📝 *Detalle:* ' + detalle;
 
           document.getElementById('f-err').textContent = '';
@@ -840,6 +897,22 @@
   </div>
 </footer>
 
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  $('f-servicio').addEventListener('change', function () {
+    var ed = this.value === 'Instalación en edificio';
+    $('w-piso').hidden = !ed;
+    $('w-edif').hidden = !ed;
+    if (!ed) { $('f-piso').value = ''; $('f-asc').value = ''; $('f-perm').value = ''; }
+  });
+  $('f-ubic').addEventListener('change', function () {
+    var otro = this.value === 'Otro';
+    $('w-ubic-otro').hidden = !otro;
+    if (!otro) $('f-ubic-otro').value = '';
+  });
+})();
+</script>
 <script>
 (function () {
   var sizes = [2250, 3000, 4500, 5500, 6000, 7500, 9000, 12000];
