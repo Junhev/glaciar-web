@@ -776,11 +776,18 @@
               <option value="" disabled selected>Seleccionar servicio</option>
               <option>Instalación residencial</option>
               <option>Instalación comercial</option>
-              <option>Instalación en edificio</option>
               <option>Mantenimiento preventivo</option>
               <option>Diagnóstico y reparación</option>
               <option>Contrato de mantenimiento</option>
               <option>Otro</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="f-edif">¿El servicio es en un edificio?</label>
+            <select id="f-edif">
+              <option value="" selected>Seleccionar</option>
+              <option>Sí</option>
+              <option>No</option>
             </select>
           </div>
           <div id="w-piso" hidden>
@@ -844,13 +851,14 @@
           const ubicOtro = document.getElementById('f-ubic-otro').value.trim();
           const ascensor = document.getElementById('f-asc').value;
           const permiso  = document.getElementById('f-perm').value;
+          const edif     = document.getElementById('f-edif').value;
 
           if (!nombre || !telefono || !servicio) {
             document.getElementById('f-err').textContent = 'Completá al menos nombre, teléfono y tipo de servicio.';
             return;
           }
 
-          if (servicio === 'Instalación en edificio' && !piso) {
+          if (edif === 'Sí' && !piso) {
             document.getElementById('f-err').textContent = 'Falta indicar el piso y departamento.';
             return;
           }
@@ -861,7 +869,7 @@
           msg += '📞 *Teléfono:* ' + telefono + '\n';
           if (email) msg += '✉️ *Email:* ' + email + '\n';
           msg += '🔧 *Servicio:* ' + servicio + '\n';
-          if (servicio === 'Instalación en edificio') {
+          if (edif === 'Sí') {
             msg += '📍 *Piso y departamento:* ' + piso + '\n';
             if (ascensor) msg += '🛗 *Ascensor:* ' + ascensor + '\n';
             if (permiso) msg += '📋 *Autorización de la administración:* ' + permiso + '\n';
@@ -900,11 +908,11 @@
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  $('f-servicio').addEventListener('change', function () {
-    var ed = this.value === 'Instalación en edificio';
-    $('w-piso').hidden = !ed;
-    $('w-edif').hidden = !ed;
-    if (!ed) { $('f-piso').value = ''; $('f-asc').value = ''; $('f-perm').value = ''; }
+  $('f-edif').addEventListener('change', function () {
+    var si = this.value === 'Sí';
+    $('w-piso').hidden = !si;
+    $('w-edif').hidden = !si;
+    if (!si) { $('f-piso').value = ''; $('f-asc').value = ''; $('f-perm').value = ''; }
   });
   $('f-ubic').addEventListener('change', function () {
     var otro = this.value === 'Otro';
